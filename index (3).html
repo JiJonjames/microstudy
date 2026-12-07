@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Micro Vocab</title>
+<style>
+/* VOICE: a calm, exacting vocab-test notebook — quiet, focused, no decoration
+   IDEA: a flashcard word book where the term column folds under a paper flap
+   PICTURE: the live card itself (question, answer line, keyword ticks) is the hero
+   COLOUR and TYPE: white paper, ink #1d1d1f, one blue #0066cc, green/red only for marks; system SF stack
+   LAYOUT: left rail of sections, wide single column for the test, word list as a ruled two-column table */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--bg2:light-dark(#f5f5f7,#161617);--card:light-dark(#fff,#1d1d1f);--ink:light-dark(#1d1d1f,#f5f5f7);--ink2:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#e0e0e5,#333336);--blue:light-dark(#0066cc,#2997ff);--ok:light-dark(#1f8a4c,#3ecf7a);--okbg:light-dark(#e8f5ec,#10301e);--bad:light-dark(#c9341f,#ff6b5a);--badbg:light-dark(#fdecea,#3a1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 12px;background:var(--bg2);border-right:1px solid var(--line)}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.02em;padding:0 10px 16px}.brand span{color:var(--ink2);font-weight:500}
+.nv{display:flex;align-items:center;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;font-size:15px;gap:10px}
+.nv:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.nv.on{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+.nv .b{margin-left:auto;font-size:12px;background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;line-height:18px}
+main{padding:clamp(24px,4vw,56px) clamp(16px,4vw,56px) 80px;max-width:980px;width:100%}
+h1{font-size:clamp(32px,4.4vw,44px);line-height:1.08;letter-spacing:-.03em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;letter-spacing:-.02em;margin:28px 0 10px}
+.cap{color:var(--ink2);font-size:15px}.tiny{color:var(--ink2);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid transparent;background:var(--blue);color:#fff;cursor:pointer;font-size:16px;white-space:nowrap}
+.btn:active{transform:scale(.98)}.btn.ghost{background:transparent;color:var(--blue);border-color:var(--blue)}.btn.plain{background:var(--bg2);color:var(--ink);border-color:var(--line)}.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px}.seg button{border:0;background:none;border-radius:999px;min-height:34px;padding:0 14px;cursor:pointer;font-size:14px}.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.unit{cursor:pointer;text-align:left;font:inherit;color:inherit}.unit:hover{border-color:var(--blue)}
+.bar{height:6px;background:var(--bg2);border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--blue);border-radius:6px;transition:width .3s}
+.stat{font-size:34px;font-weight:700;letter-spacing:-.03em}
+input.ans,textarea.ans{width:100%;border:0;border-bottom:2px solid var(--line);background:none;padding:10px 2px;font-size:22px;outline:0;border-radius:0}
+textarea.ans{font-size:18px;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input.ans:focus{border-color:var(--blue)}textarea.ans:focus{border-color:var(--blue)}
+.q{font-size:clamp(20px,2.6vw,26px);font-weight:600;line-height:1.38;letter-spacing:-.015em;margin:6px 0 18px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.fb{margin-top:18px;padding:16px 18px;border-radius:14px}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb b{display:block;margin-bottom:4px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.kw span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}.kw .hit{background:var(--okbg);border-color:transparent;color:var(--ok)}.kw .miss{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;margin:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:17px}
+.opt:hover{border-color:var(--blue)}.opt.okk{border-color:var(--ok);background:var(--okbg)}.opt.badd{border-color:var(--bad);background:var(--badbg)}
+.prog{height:4px;background:var(--bg2);border-radius:4px;margin:10px 0 18px}.prog i{display:block;height:100%;background:var(--blue);border-radius:4px}
+table.wl{width:100%;border-collapse:collapse;margin-top:12px}table.wl td{border-top:1px solid var(--line);padding:12px 8px;vertical-align:top}
+table.wl td.t{width:32%;font-weight:600}table.wl td.n{width:44px;color:var(--ink2);font-size:13px;text-align:right}
+.cov{cursor:pointer;border-radius:8px}.cov.hid{color:transparent;background:var(--bg2);user-select:none;position:relative}.cov.hid *{color:transparent!important;background:none!important;border-color:transparent!important}.cov.hid::after{content:'tap';position:absolute;left:10px;top:12px;color:var(--ink2);font-size:13px;font-weight:400}
+.diff ins{background:var(--okbg);color:var(--ok);text-decoration:none;border-radius:3px}.diff del{background:var(--badbg);color:var(--bad);border-radius:3px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}#modal.on{display:flex}
+#modal .box{background:var(--card);border-radius:18px;max-width:820px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+#modal img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-top:12px;background:#fff}
+[data-page]{cursor:default!important}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;display:none;z-index:30}
+.kbd{font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--ink2)}
+.list li{margin:4px 0}
+#mnav{display:none}
+@media(max-width:820px){#app{grid-template-columns:1fr}nav{display:none}#mnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);overflow-x:auto;z-index:10;padding:4px}#mnav button{flex:none;border:0;background:none;padding:10px 12px;font-size:14px;border-radius:8px}#mnav button.on{font-weight:700;color:var(--blue)}main{padding-bottom:90px}table.wl td.t{width:40%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><nav id="nav"></nav><main id="main"></main></div>
+<div id="mnav"></div><div id="modal"></div><div id="toast" role="status"></div>
+<script>
+/* Content: AP Microeconomics Essential Version, Unit II pp.13-16, 25-48.
+   Definitions follow the textbook wording (lightly shortened). p = textbook page. */
+const UNITS = [
+  { id: 'u1', t: 'Demand & Supply', s: '2.1', p: '13–16' },
+  { id: 'u2', t: 'Price Elasticity of Demand', s: '2.3', p: '25–29' },
+  { id: 'u3', t: 'Price Elasticity of Supply', s: '2.4', p: '30–31' },
+  { id: 'u4', t: 'Other Elasticities', s: '2.5', p: '32' },
+  { id: 'u5', t: 'Equilibrium & Surplus', s: '2.6', p: '33–35' },
+  { id: 'u6', t: 'Government Intervention', s: '2.7', p: '36–42' },
+  { id: 'u7', t: 'International Trade', s: '2.8', p: '43–48' }
+];
+
+/* term cards: t = term, a = accepted alternatives, d = definition, k = keywords to check in a written definition ("a|b" = either) */
+const CARDS = [
+  // u1
+  { id: 'demand', u: 'u1', p: 13, t: 'Demand', d: 'A schedule or curve showing the possible combinations of price and quantity demanded.', k: ['schedule|curve', 'price', 'quantity demanded'] },
+  { id: 'lawd', u: 'u1', p: 13, t: 'Law of demand', d: 'When the price of a product increases, the quantity demanded decreases, ceteris paribus.', k: ['price', 'increase|rise|up', 'quantity demanded', 'decrease|fall|down', 'ceteris paribus|other things'] },
+  { id: 'ceteris', u: 'u1', p: 13, t: 'Ceteris paribus', d: 'All other things remaining unchanged.', k: ['other things|everything else', 'unchanged|constant|equal|same'] },
+  { id: 'indirect', u: 'u1', p: 13, t: 'Indirect relationship', a: ['inverse relationship', 'negative relationship'], d: 'The relationship between price and quantity demanded: when one goes up, the other goes down.', k: ['price', 'quantity demanded', 'opposite|one goes up|other goes down|inverse'] },
+  { id: 'incomeeff', u: 'u1', p: 13, t: 'Income effect', d: 'As the price of a good decreases, consumers’ income appears to increase (more purchasing power), so consumers demand a greater quantity of the good.', k: ['price', 'decrease|falls|cheaper', 'income', 'appears to increase|purchasing power', 'greater quantity|more'] },
+  { id: 'subeff', u: 'u1', p: 13, t: 'Substitution effect', d: 'As the price of one good decreases, other goods appear to become more expensive, so consumers demand a greater quantity of the good whose price has decreased.', k: ['price', 'decrease|falls|cheaper', 'other goods', 'more expensive', 'greater quantity|more'] },
+  { id: 'dmu', u: 'u1', p: 13, t: 'Diminishing marginal utility', d: 'The more one consumes of a good, the less additional utility the last unit consumed provides, so consumers only buy additional units if the price decreases.', k: ['consume', 'less|decreas', 'additional utility|utility', 'last unit|additional unit', 'price decreases|lower price|price falls'] },
+  { id: 'chqd', u: 'u1', p: 13, t: 'Change in quantity demanded', d: 'Movement along the same demand curve caused by a change in price.', k: ['movement|move', 'along', 'same demand curve|demand curve', 'change in price|price'] },
+  { id: 'chd', u: 'u1', p: 13, t: 'Change in demand', d: 'A change in one or several demand determinants that moves the entire demand curve (left or right) to a new position.', k: ['determinant', 'entire|whole', 'demand curve', 'shift|move'] },
+  { id: 'subst', u: 'u1', p: 14, t: 'Substitute goods', a: ['substitutes'], d: 'Two goods for which an increase in the price of one leads to an increase in the demand for the other.', k: ['two goods', 'increase in the price|price of one', 'increase in the demand|demand for the other increases'] },
+  { id: 'compl', u: 'u1', p: 14, t: 'Complement goods', a: ['complements', 'complementary goods'], d: 'Two goods for which an increase in the price of one leads to a decrease in the demand for the other.', k: ['two goods', 'increase in the price|price of one', 'decrease in the demand|demand for the other decreases'] },
+  { id: 'normal', u: 'u1', p: 14, t: 'Normal goods', a: ['normal good'], d: 'Goods for which demand increases as consumer income increases.', k: ['demand increases', 'income increases'] },
+  { id: 'inferior', u: 'u1', p: 14, t: 'Inferior goods', a: ['inferior good'], d: 'Goods for which demand decreases as consumer income increases.', k: ['demand decreases', 'income increases'] },
+  { id: 'supply', u: 'u1', p: 14, t: 'Supply', d: 'A schedule or curve showing the possible combinations of price and quantity supplied.', k: ['schedule|curve', 'price', 'quantity supplied'] },
+  { id: 'laws', u: 'u1', p: 14, t: 'Law of supply', d: 'When the price of a product increases, the quantity supplied increases, ceteris paribus.', k: ['price', 'increase|rise', 'quantity supplied', 'ceteris paribus|other things'] },
+  { id: 'direct', u: 'u1', p: 14, t: 'Direct relationship', a: ['positive relationship'], d: 'The relationship between price and quantity supplied: they move in the same direction.', k: ['price', 'quantity supplied', 'same direction|both'] },
+  { id: 'chqs', u: 'u1', p: 14, t: 'Change in quantity supplied', d: 'Movement along the same supply curve caused by a change in price.', k: ['movement|move', 'along', 'supply curve', 'price'] },
+  { id: 'chs', u: 'u1', p: 14, t: 'Change in supply', d: 'A change in one or several supply determinants that moves the entire supply curve (left or right) to a new position.', k: ['determinant', 'entire|whole', 'supply curve', 'shift|move'] },
+  { id: 'eqp', u: 'u1', p: 15, t: 'Equilibrium price', d: 'The price at which the demand and supply curves intersect.', k: ['price', 'demand', 'supply', 'intersect|cross|meet'] },
+  { id: 'surplus', u: 'u1', p: 16, t: 'Surplus', a: ['excess supply'], d: 'Excess supply: when the market price is above the equilibrium price, quantity supplied is greater than quantity demanded.', k: ['market price', 'above|greater than|higher', 'equilibrium', 'quantity supplied|excess supply'] },
+  { id: 'shortage', u: 'u1', p: 16, t: 'Shortage', a: ['excess demand'], d: 'Excess demand: when the market price is below the equilibrium price, quantity demanded is greater than quantity supplied.', k: ['market price', 'below|less than|lower', 'equilibrium', 'quantity demanded|excess demand'] },
+  // u2
+  { id: 'elasticity', u: 'u2', p: 25, t: 'Elasticity', d: 'A measure of how much buyers and sellers respond to changes in market conditions; it measures the responsiveness of one variable to a change in another.', k: ['measure', 'buyers|sellers', 'respon', 'change'] },
+  { id: 'ped', u: 'u2', p: 25, t: 'Price elasticity of demand', a: ['ped'], d: 'The responsiveness of consumers to a change in the price of a product; it measures how sensitive quantity demanded is to a change in price.', k: ['respons|sensitive', 'consumers|quantity demanded', 'change in price|price'] },
+  { id: 'elasticd', u: 'u2', p: 26, t: 'Elastic demand', d: 'Quantity is sensitive to a change in price (Ed > 1). If price increases, quantity demanded falls a lot.', k: ['quantity', 'sensitive', 'price', 'ed > 1|greater than 1|more than 1|falls a lot'] },
+  { id: 'inelasticd', u: 'u2', p: 26, t: 'Inelastic demand', d: 'Quantity is insensitive to a change in price (Ed < 1). If price increases, quantity demanded falls only a little.', k: ['quantity', 'insensitive|not sensitive', 'price', 'ed < 1|less than 1|a little'] },
+  { id: 'unit', u: 'u2', p: 25, t: 'Unit elastic', a: ['unit elastic demand', 'unitary elastic'], d: 'Ed = 1: the percentage change in quantity equals the percentage change in price, so total revenue stays unchanged when price changes.', k: ['ed = 1|equals 1|equal to 1|= 1', 'revenue|percentage change'] },
+  { id: 'perfin', u: 'u2', p: 27, t: 'Perfectly inelastic', d: 'Ed = 0: quantity demanded does not change at all when price changes; the demand curve is vertical.', k: ['ed = 0|zero|0', 'vertical|does not change|no change'] },
+  { id: 'perfel', u: 'u2', p: 27, t: 'Perfectly elastic', d: 'Ed = ∞ (infinity): the demand curve is horizontal.', k: ['infinit|∞', 'horizontal'] },
+  { id: 'slope', u: 'u2', p: 28, t: 'Slope', d: 'Measures absolute changes (the ratio of changes in price and quantity); it does not measure elasticity, which is the ratio of percentage (relative) changes.', k: ['absolute', 'change', 'not|does not', 'elasticity|percentage|relative'] },
+  { id: 'tr', u: 'u2', p: 29, t: 'Total revenue', a: ['tr'], d: 'Price × Quantity (TR = P × Q).', k: ['price', 'quantity', 'x|×|times|multipl'] },
+  // u3
+  { id: 'pes', u: 'u3', p: 30, t: 'Price elasticity of supply', a: ['pes'], d: 'The responsiveness of producers to a change in the price of a product; it measures how sensitive quantity supplied is to a change in price.', k: ['respons|sensitive', 'producers|quantity supplied', 'price'] },
+  { id: 'elasticsup', u: 'u3', p: 30, t: 'Elastic supply', d: 'Quantity supplied responds substantially to changes in price (Es > 1).', k: ['quantity supplied', 'respond|sensitive', 'substantial|a lot|greatly|es > 1|greater than 1'] },
+  { id: 'inelasticsup', u: 'u3', p: 30, t: 'Inelastic supply', d: 'Quantity supplied responds only slightly to changes in price (Es < 1).', k: ['quantity supplied', 'respond|insensitive|sensitive', 'slightly|a little|es < 1|less than 1'] },
+  // u4
+  { id: 'yed', u: 'u4', p: 32, t: 'Income elasticity of demand', a: ['income elasticity'], d: 'Measures how responsive consumer purchases are to income changes; it shows if goods are normal or inferior.', k: ['respons|sensitive', 'income', 'normal|inferior'] },
+  { id: 'xed', u: 'u4', p: 32, t: 'Cross-price elasticity of demand', a: ['cross price elasticity of demand', 'cross-price elasticity', 'cross price elasticity', 'cross elasticity'], d: 'Measures how sensitive consumer purchases of one product (Y) are to a change in the price of some other product (X).', k: ['sensitive|respons', 'one product|purchases', 'price', 'other product|another product'] },
+  // u5
+  { id: 'mkteq', u: 'u5', p: 33, t: 'Market equilibrium', a: ['equilibrium'], d: 'At the equilibrium price, the quantity buyers are willing and able to buy exactly balances the quantity sellers are willing and able to sell (Qd = Qs).', k: ['quantity', 'buyers|demanded', 'sellers|supplied', 'balances|equal|qd = qs'] },
+  { id: 'cs', u: 'u5', p: 34, t: 'Consumer surplus', a: ['cs'], d: 'A buyer’s willingness to pay minus the amount the buyer actually pays; it measures the benefit buyers receive from participating in a market. (CS = Buyer’s Maximum − Price)', k: ['willingness to pay|maximum', 'minus|-|−', 'actually pays|price', 'benefit'] },
+  { id: 'ps', u: 'u5', p: 34, t: 'Producer surplus', a: ['ps'], d: 'The amount a seller is paid for a good minus the seller’s cost; it measures the benefit sellers receive from participating in a market. (PS = Price − Seller’s Minimum)', k: ['paid|price', 'minus|-|−', 'cost|minimum', 'benefit'] },
+  { id: 'wtp', u: 'u5', p: 34, t: 'Willingness to pay', a: ['wtp', 'buyer’s maximum', "buyer's maximum"], d: 'The maximum amount a buyer will pay for a good (the buyer’s maximum).', k: ['maximum|most', 'buyer|pay'] },
+  { id: 'ts', u: 'u5', p: 35, t: 'Total surplus', a: ['ts'], d: 'The total value to buyers of the goods, measured by their willingness to pay, minus the total cost to sellers of providing those goods (CS + PS).', k: ['value|willingness to pay|consumer surplus', 'minus|-|cost|producer surplus', 'cs|consumer', 'ps|producer|sellers'] },
+  { id: 'alloc', u: 'u5', p: 35, t: 'Allocative efficiency', a: ['efficiency'], d: 'An allocation of resources that maximizes total surplus.', k: ['allocation|resources', 'maximiz|maximum', 'total surplus'] },
+  { id: 'dwl', u: 'u5', p: 39, t: 'Deadweight loss', a: ['dwl'], d: 'The fall in total surplus (e.g. caused by a tax or price control that shrinks the market).', k: ['fall|decrease|loss|reduction', 'total surplus'] },
+  // u6
+  { id: 'pcontrol', u: 'u6', p: 36, t: 'Price controls', a: ['price control'], d: 'When a government intervenes to regulate prices; they take the form of an upper limit (price ceiling) or a lower limit (price floor).', k: ['government', 'regulate|control|intervene', 'ceiling|upper', 'floor|lower'] },
+  { id: 'ceiling', u: 'u6', p: 36, t: 'Price ceiling', d: 'A legal maximum price below the equilibrium price, set when the market price is deemed too high (ex: rent control, gasoline price).', k: ['legal maximum|maximum price', 'below', 'equilibrium'] },
+  { id: 'floor', u: 'u6', p: 37, t: 'Price floor', d: 'A legal minimum price above the equilibrium price, set when the market price is deemed too low (ex: agricultural prices, minimum wage).', k: ['legal minimum|minimum price', 'above', 'equilibrium'] },
+  { id: 'blackmkt', u: 'u6', p: 36, t: 'Black markets', a: ['black market'], d: 'The result of a binding price ceiling: illegal trading caused by persistent shortages.', k: ['price ceiling|ceiling', 'shortage|illegal'] },
+  { id: 'excise', u: 'u6', p: 38, t: 'Excise tax', d: 'A per-unit tax on producers: for every unit made, the producer must pay $ (not a lump-sum tax). Ex: “sin taxes” on cigarettes and alcohol.', k: ['per unit|per-unit|every unit', 'tax', 'producer'] },
+  { id: 'lumpsum', u: 'u6', p: 38, t: 'Lump-sum tax', a: ['lump sum tax', 'lump sum'], d: 'A one-time-only tax (not charged per unit).', k: ['one time|once|one-time'] },
+  { id: 'incidence', u: 'u6', p: 38, t: 'Tax incidence', d: 'The manner in which the actual payment of a tax is shared between suppliers (firms) and consumers; it depends on the type of tax and the elasticities of supply and demand.', k: ['payment|burden', 'shared|divided', 'suppliers|firms|producers', 'consumers', 'elastic'] },
+  // u7
+  { id: 'worldp', u: 'u7', p: 43, t: 'World price', d: 'The price at which countries can buy products on the world market instead of at their own domestic price.', k: ['countries|world', 'buy|price', 'domestic'] },
+  { id: 'tariff', u: 'u7', p: 43, t: 'Tariff', d: 'A tax on imports that increases the world price.', k: ['tax', 'imports'] },
+  { id: 'quota', u: 'u7', p: 43, t: 'Quota', d: 'A limit on the number (quantity) of imports.', k: ['limit', 'imports'] },
+  { id: 'compadv', u: 'u7', p: 43, t: 'Comparative advantage', d: 'A low domestic price indicates that the country has a comparative advantage in producing the good, so it will become an exporter.', k: ['low', 'domestic price', 'export'] }
+];
+
+/* list cards: recall every item. Each item: [label, keywords] */
+const LISTS = [
+  { id: 'l_reasons', u: 'u1', p: 13, q: 'Three reasons for the law of demand (why the D curve slopes downward)', items: [['Income effect', 'income'], ['Substitution effect', 'substitution'], ['Diminishing marginal utility', 'marginal utility|diminishing']] },
+  { id: 'l_toeis', u: 'u1', p: 14, q: 'Determinants of demand — TOEIS', items: [['Tastes and preferences', 'taste|preference'], ['Other related goods’ prices (substitutes and complements)', 'other|related|substitute|complement'], ['Expectations of future prices', 'expectation'], ['Income (normal and inferior goods)', 'income'], ['Size of the market (number of consumers)', 'size|number of consumers|market']] },
+  { id: 'l_stores', u: 'u1', p: 15, q: 'Determinants of supply — STORES', items: [['Subsidies and taxes', 'subsid|tax'], ['Technology', 'technolog'], ['Other related goods’ prices', 'other|related'], ['Resource costs (land, labor, capital, entrepreneurship)', 'resource|cost|input'], ['Expectations (of future prices)', 'expectation'], ['Size of the market (number of producers)', 'size|number of producers|market']] },
+  { id: 'l_3steps', u: 'u1', p: 16, q: 'Three steps for analyzing changes in equilibrium', items: [['Decide whether the event shifts the supply or demand curve (perhaps both)', 'which curve|supply or demand|demand or supply|shifts the'], ['Decide in which direction the curve shifts', 'direction'], ['Use the supply-and-demand diagram to see how the shift changes equilibrium price and quantity', 'diagram|graph|equilibrium price|new equilibrium']] },
+  { id: 'l_4ped', u: 'u2', p: 27, q: 'Four factors that determine whether demand is elastic or inelastic', items: [['Whether close substitutes are available', 'substitute'], ['Whether the good is a necessity or a luxury', 'necessit|luxur'], ['Share of income spent on the good', 'share|portion|income'], ['Time', 'time']] },
+  { id: 'l_inelgoods', u: 'u2', p: 26, q: 'General characteristics of INelastic goods', items: [['Few substitutes', 'few substitute'], ['Necessities', 'necessit'], ['Small portion of income', 'small'], ['Required now, rather than later', 'now|required']] },
+  { id: 'l_elgoods', u: 'u2', p: 26, q: 'General characteristics of elastic goods', items: [['Many substitutes', 'many substitute'], ['Luxuries', 'luxur'], ['Large portion of income', 'large'], ['Plenty of time to decide', 'time']] },
+  { id: 'l_inelsup', u: 'u3', p: 31, q: 'General characteristics of inelastic supply', items: [['Hard to produce', 'hard to produce|difficult to produce'], ['High barriers to entry (few firms)', 'high barrier|few firms'], ['Hard to switch from producing alternative goods', 'hard to switch|difficult to switch'], ['Elasticity coefficient less than 1', 'less than 1|< 1|<1']] },
+  { id: 'l_elsup', u: 'u3', p: 31, q: 'General characteristics of elastic supply', items: [['Easier to produce', 'easier to produce|easy to produce'], ['Low barriers to entry (many firms)', 'low barrier|many firms'], ['Low cost or generic inputs', 'generic|low cost'], ['Easy to switch from producing alternative goods', 'easy to switch|easier to switch'], ['Elasticity coefficient greater than 1', 'greater than 1|> 1|>1|more than 1']] },
+  { id: 'l_indirect', u: 'u6', p: 38, q: 'Three examples of indirect taxes', items: [['Excise tax', 'excise'], ['Sales tax', 'sales'], ['VAT (value-added tax)', 'vat|value added|value-added']] },
+  { id: 'l_purpose', u: 'u7', p: 43, q: 'Purpose of tariffs and quotas (2)', items: [['To protect domestic producers from a cheaper world price', 'protect domestic producer|domestic producer'], ['To prevent domestic unemployment', 'unemployment|jobs']] },
+  { id: 'l_restrict', u: 'u7', p: 44, q: 'Arguments for trade restrictions (3)', items: [['To protect domestic jobs from foreign competition', 'jobs'], ['To protect infant industry', 'infant'], ['Diversity of production', 'diversity']] }
+];
+
+/* concept checks: choose the answer. o = options, a = index of answer, e = why */
+const EQ_OPTS = ['P same, Q same', 'P down, Q up', 'P up, Q down', 'P up, Q up', 'P ambiguous, Q up', 'P up, Q ambiguous', 'P down, Q down', 'P down, Q ambiguous', 'P ambiguous, Q down'];
+const EQ_GRID = [['No change in demand', 'No change in supply', 0], ['No change in demand', 'An increase in supply', 1], ['No change in demand', 'A decrease in supply', 2], ['An increase in demand', 'No change in supply', 3], ['An increase in demand', 'An increase in supply', 4], ['An increase in demand', 'A decrease in supply', 5], ['A decrease in demand', 'No change in supply', 6], ['A decrease in demand', 'An increase in supply', 7], ['A decrease in demand', 'A decrease in supply', 8]];
+const PICKS = [
+  ...EQ_GRID.filter(g => g[2] !== 0).map(([d, s, i], k) => ({ id: 'eq' + k, u: 'u1', p: 16, q: `${d} + ${s.toLowerCase()} → what happens to equilibrium P and Q?`, o: EQ_OPTS, a: i, e: 'Textbook p.16 table. “Ambiguous” = depends on how far each curve shifts.' })),
+  { id: 'k_temp', u: 'u1', p: 16, q: 'In most free markets, surpluses and shortages are only ___ because prices eventually move toward their equilibrium levels.', o: ['temporary', 'permanent', 'binding', 'efficient'], a: 0, e: 'Prices are the mechanism for rationing scarce resources.' },
+  { id: 'k_ration', u: 'u1', p: 16, q: 'In market economies, what is the mechanism for rationing scarce resources?', o: ['Prices', 'Quotas', 'Taxes', 'Government'], a: 0, e: 'p.16' },
+  { id: 'k_mvqd', u: 'u1', p: 13, q: 'The price of pizza falls (ceteris paribus). Which describes the change?', o: ['Change in quantity demanded (movement along the curve)', 'Change in demand (curve shifts right)', 'Change in supply', 'Change in demand (curve shifts left)'], a: 0, e: 'A change in the good’s own price = movement along the same demand curve.' },
+  { id: 'k_tech', u: 'u1', p: 15, q: 'Better production technology →', o: ['Supply shifts right (increase in supply)', 'Supply shifts left', 'Movement along the supply curve', 'Demand shifts right'], a: 0, e: 'T in STORES; drawn on p.15 as a rightward shift.' },
+  { id: 'k_subsidy', u: 'u1', p: 15, q: 'A subsidy shifts supply ___; a tax shifts supply ___.', o: ['out (right); in (left)', 'in (left); out (right)', 'out; out', 'in; in'], a: 0, e: '“Subsidies (shift supply out) and taxes (shift supply in)” p.15' },
+  { id: 'k_expect', u: 'u1', p: 15, q: 'Producers expect the price to rise in the future. Current supply →', o: ['Decreases', 'Increases', 'No change', 'Becomes perfectly elastic'], a: 0, e: 'Handwritten note p.15: expected P↑ → current S↓ (sell later for more).' },
+  { id: 'k_inferior', u: 'u1', p: 14, q: 'Income rises. Demand for an inferior good →', o: ['Decreases', 'Increases', 'Does not change', 'Moves along the curve'], a: 0, e: 'Inferior goods: demand decreases as income increases.' },
+  { id: 'k_complement', u: 'u1', p: 14, q: 'The price of a complement increases. Demand for the other good →', o: ['Decreases', 'Increases', 'Does not change', 'Becomes elastic'], a: 0, e: 'Complement goods definition (p.14).' },
+  { id: 'k_above', u: 'u1', p: 16, q: 'Market price > equilibrium price →', o: ['Excess supply → surplus', 'Excess demand → shortage', 'Equilibrium', 'Deadweight loss only'], a: 0, e: 'p.16' },
+  { id: 'k_below', u: 'u1', p: 16, q: 'Market price < equilibrium price →', o: ['Excess demand → shortage', 'Excess supply → surplus', 'Equilibrium', 'Price floor'], a: 0, e: 'p.16' },
+  // PED
+  ...[['gasoline', 0], ['milk', 0], ['diapers', 0], ['chewing gum', 0], ['medical care', 0], ['toilet paper', 0], ['soda', 1], ['real estate', 1], ['boats', 1], ['gold', 1]].map(([g, i], k) => ({ id: 'g' + k, u: 'u2', p: 26, q: `Demand for ${g} is usually…`, o: ['Inelastic', 'Elastic'], a: i, e: 'Textbook examples p.26 — inelastic: gasoline, milk, diapers, chewing gum, medical care, toilet paper; elastic: soda, real estate, boats, gold.' })),
+  { id: 'k_tr1', u: 'u2', p: 29, q: 'P↑ and TR↑ ⇒', o: ['Inelastic demand', 'Elastic demand', 'Unit elastic', 'Perfectly elastic'], a: 0, e: 'Total Revenue Test p.29' },
+  { id: 'k_tr2', u: 'u2', p: 29, q: 'P↓ and TR↓ ⇒', o: ['Inelastic demand', 'Elastic demand', 'Unit elastic', 'Perfectly elastic'], a: 0, e: 'Total Revenue Test p.29' },
+  { id: 'k_tr3', u: 'u2', p: 29, q: 'P↑ and TR↓ ⇒', o: ['Elastic demand', 'Inelastic demand', 'Unit elastic', 'Perfectly inelastic'], a: 0, e: 'Total Revenue Test p.29' },
+  { id: 'k_tr4', u: 'u2', p: 29, q: 'P↓ and TR↑ ⇒', o: ['Elastic demand', 'Inelastic demand', 'Unit elastic', 'Perfectly inelastic'], a: 0, e: 'Total Revenue Test p.29' },
+  { id: 'k_tr5', u: 'u2', p: 29, q: 'Unit elastic demand: when price changes, TR…', o: ['Remains unchanged', 'Increases', 'Decreases', 'Becomes zero'], a: 0, e: 'p.29' },
+  { id: 'k_linear', u: 'u2', p: 28, q: 'On a linear demand curve, demand is more elastic toward the ___.', o: ['Top left', 'Lower right', 'Middle only', 'It is the same everywhere'], a: 0, e: '“More elastic toward top left; less elastic at lower right.” p.28' },
+  { id: 'k_trmax', u: 'u2', p: 29, q: 'On the TR curve, total revenue is at its maximum where demand is…', o: ['Unit elastic (between elastic and inelastic)', 'Perfectly elastic', 'Perfectly inelastic', 'Most elastic'], a: 0, e: 'p.29 graph: TR rises in the elastic range and falls in the inelastic range.' },
+  { id: 'k_furniture', u: 'u2', p: 25, q: 'Why do furniture stores have sales all the time but gas stations rarely do?', o: ['Price sensitivity: furniture demand is elastic, gasoline demand is inelastic', 'Furniture supply is perfectly inelastic', 'Gasoline is an inferior good', 'Furniture has a price ceiling'], a: 0, e: 'p.25 opening question; gasoline is an inelastic example (p.26).' },
+  { id: 'k_abs', u: 'u2', p: 25, q: 'When calculating PED, you should…', o: ['Use absolute values and ignore the sign', 'Keep the negative sign', 'Use the slope', 'Use dollar changes'], a: 0, e: 'p.25' },
+  // PES
+  { id: 'k_fidget', u: 'u3', p: 30, q: 'Supply of fidget spinners was…', o: ['Elastic — manufacturers could make them quickly', 'Inelastic — they were hard to make', 'Perfectly inelastic', 'Unit elastic'], a: 0, e: 'p.30' },
+  { id: 'k_short', u: 'u3', p: 30, q: 'Most goods have ___ supply in the short run and ___ supply in the long run.', o: ['inelastic; elastic', 'elastic; inelastic', 'elastic; elastic', 'inelastic; inelastic'], a: 0, e: 'Elasticity of supply is based on time limitations. p.30' },
+  { id: 'k_michel', u: 'u3', p: 31, q: 'Which must be true for original Michelangelo sculptures?', o: ['The supply is perfectly inelastic', 'The supply is perfectly elastic', 'The demand is perfectly inelastic', 'The demand is perfectly elastic'], a: 0, e: 'p.31 (answer D)' },
+  // other
+  { id: 'k_yed1', u: 'u4', p: 32, q: 'Income elasticity coefficient is positive (direct relationship) →', o: ['Normal good', 'Inferior good', 'Substitutes', 'Complements'], a: 0, e: 'p.32' },
+  { id: 'k_yed2', u: 'u4', p: 32, q: 'Income elasticity coefficient is negative (inverse relationship) →', o: ['Inferior good', 'Normal good', 'Substitutes', 'Complements'], a: 0, e: 'p.32' },
+  { id: 'k_xed1', u: 'u4', p: 32, q: 'Cross-price elasticity coefficient is positive →', o: ['Substitutes', 'Complements', 'Normal goods', 'Inferior goods'], a: 0, e: 'p.32' },
+  { id: 'k_xed2', u: 'u4', p: 32, q: 'Cross-price elasticity coefficient is negative →', o: ['Complements', 'Substitutes', 'Normal goods', 'Inferior goods'], a: 0, e: 'p.32' },
+  { id: 'k_dont', u: 'u4', p: 32, q: 'Unlike PED, for income and cross-price elasticity you…', o: ['Keep the sign (+/−) because it tells the type of good', 'Always take the absolute value', 'Use the slope', 'Ignore the result if negative'], a: 0, e: 'The sign shows normal/inferior or substitutes/complements (p.32).' },
+  // surplus
+  { id: 'k_scissors', u: 'u5', p: 33, q: 'Scissors question: which blade cuts the paper?', o: ['Both — supply and demand are valuable when used together', 'The top blade (demand)', 'The bottom blade (supply)', 'Neither'], a: 0, e: 'p.33' },
+  { id: 'k_10units', u: 'u5', p: 35, q: 'If only 10 units are produced instead of the equilibrium 30, total surplus…', o: ['Decreases — deadweight loss', 'Increases', 'Stays the same', 'Becomes CS only'], a: 0, e: 'p.35' },
+  { id: 'k_effmkt', u: 'u6', p: 36, q: 'To be “efficient,” a market must…', o: ['Maximize consumers’ and producers’ surplus', 'Maximize producer surplus only', 'Maximize government revenue', 'Minimize prices'], a: 0, e: 'p.36–37' },
+  // gov
+  { id: 'k_ceilnb', u: 'u6', p: 36, q: 'A price ceiling set ABOVE the equilibrium price is…', o: ['Not binding — no effect', 'Binding — shortage', 'Binding — surplus', 'A price floor'], a: 0, e: 'p.36' },
+  { id: 'k_floornb', u: 'u6', p: 37, q: 'A price floor set BELOW the equilibrium price is…', o: ['Not binding — no effect', 'Binding — surplus', 'Binding — shortage', 'A price ceiling'], a: 0, e: 'p.37' },
+  { id: 'k_ceilfx', u: 'u6', p: 36, q: 'A binding price ceiling benefits successful ___ but creates persistent ___.', o: ['buyers; shortages', 'sellers; surpluses', 'buyers; surpluses', 'sellers; shortages'], a: 0, e: 'Qd increases and Qs decreases compared to the equilibrium quantity. p.36' },
+  { id: 'k_floorfx', u: 'u6', p: 37, q: 'A binding price floor benefits successful ___ but creates a persistent ___.', o: ['sellers; surplus', 'buyers; shortage', 'sellers; shortage', 'buyers; surplus'], a: 0, e: 'Qd decreases and Qs increases compared to the equilibrium quantity. p.37' },
+  { id: 'k_ceilex', u: 'u6', p: 36, q: 'Which is an example of a price ceiling?', o: ['Rent control', 'Minimum wage', 'Agricultural price support', 'Tariff'], a: 0, e: 'Ceiling examples: rent control, gasoline price. p.36' },
+  { id: 'k_floorex', u: 'u6', p: 37, q: 'Which is an example of a price floor?', o: ['Minimum wage', 'Rent control', 'Gasoline price cap', 'Quota'], a: 0, e: 'Floor examples: agricultural prices, minimum wage. p.37' },
+  { id: 'k_taxshift', u: 'u6', p: 38, q: 'A per-unit tax on producers shifts the supply curve…', o: ['Up (left) by the amount of the tax', 'Down (right)', 'Not at all', 'Demand shifts instead'], a: 0, e: 'Firms respond as if marginal cost rose by the tax; the tax is the vertical distance between the supply curves. p.38' },
+  { id: 'k_share', u: 'u6', p: 38, q: 'Even though the tax is levied on sellers…', o: ['Buyers and sellers share the burden', 'Sellers pay all of it', 'Buyers pay none of it', 'Government pays part'], a: 0, e: 'p.38' },
+  { id: 'k_lesselastic', u: 'u6', p: 41, q: 'Most of the tax burden falls on the side of the market that is…', o: ['Less elastic', 'More elastic', 'Larger', 'Legally responsible'], a: 0, e: 'That side can respond less easily by changing quantity. p.41' },
+  { id: 'k_inelD', u: 'u6', p: 41, q: 'Demand is highly inelastic (e.g. cigarettes, gasoline). Who bears the brunt of the tax?', o: ['Consumers', 'Producers', 'Government', 'Shared equally'], a: 0, e: 'p.41–42' },
+  { id: 'k_elD', u: 'u6', p: 41, q: 'Demand is highly elastic. Who bears the brunt of the tax?', o: ['Producers', 'Consumers', 'Government', 'Shared equally'], a: 0, e: 'p.41–42' },
+  { id: 'k_ed0', u: 'u6', p: 42, q: 'Ed = 0 (perfectly inelastic demand). Who pays the per-unit tax?', o: ['Consumers pay all of it', 'Producers pay all of it', 'Shared equally', 'No one'], a: 0, e: 'p.42 graph: PB rises by the full tax.' },
+  { id: 'k_edinf', u: 'u6', p: 42, q: 'Ed = ∞ (perfectly elastic demand). Who pays the per-unit tax?', o: ['Producers pay all of it', 'Consumers pay all of it', 'Shared equally', 'No one'], a: 0, e: 'p.42 graph: PB = P*, PS falls by the full tax.' },
+  { id: 'k_dwlgrow', u: 'u6', p: 39, q: 'As a tax grows larger, its deadweight loss…', o: ['Grows larger', 'Shrinks', 'Stays the same', 'Disappears'], a: 0, e: 'It distorts incentives more. p.39' },
+  { id: 'k_taxtable', u: 'u6', p: 39, q: 'p.39 table: after a tax, consumer surplus changes by…', o: ['−B − C', '−D − E', '+B + D', '−C − E'], a: 0, e: 'CS: A+B+C → A. PS: D+E+F → F. Tax revenue: B+D. DWL: C+E.' },
+  { id: 'k_taxdwl', u: 'u6', p: 39, q: 'p.39 table: the deadweight loss of the tax is…', o: ['C + E', 'B + D', 'A + F', 'B + C'], a: 0, e: 'Total surplus A+B+C+D+E+F → A+B+D+F.' },
+  // trade
+  { id: 'k_exp', u: 'u7', p: 43, q: 'World price > domestic price →', o: ['Export', 'Import', 'No trade', 'Tariff'], a: 0, e: 'p.43' },
+  { id: 'k_imp', u: 'u7', p: 43, q: 'World price < domestic price →', o: ['Import', 'Export', 'No trade', 'Quota'], a: 0, e: 'p.43' },
+  { id: 'k_conv', u: 'u7', p: 43, q: 'After trade, domestic prices…', o: ['Converge to world prices', 'Stay at the domestic equilibrium', 'Fall to zero', 'Rise above world prices'], a: 0, e: 'p.43' },
+  { id: 'k_expwin', u: 'u7', p: 43, q: 'A country becomes an exporter. Who is better off?', o: ['Producers better off, consumers worse off, total surplus increases', 'Consumers better off, producers worse off', 'Both worse off', 'Total surplus decreases'], a: 0, e: 'Prices rise. p.43 table: CS −B, PS +B+D, TS +D.' },
+  { id: 'k_impwin', u: 'u7', p: 44, q: 'A country becomes an importer. Who is better off?', o: ['Consumers better off, producers worse off, total surplus increases', 'Producers better off, consumers worse off', 'Both better off', 'Total surplus decreases'], a: 0, e: 'Low price forces domestic producers to reduce production. p.44 table: CS +B+D, PS −B, TS +D.' },
+  { id: 'k_highdom', u: 'u7', p: 44, q: 'A high domestic price indicates that…', o: ['The rest of the world has a comparative advantage, so the country will import', 'The country has a comparative advantage, so it will export', 'There is a price ceiling', 'Demand is perfectly elastic'], a: 0, e: 'p.44' },
+  { id: 'k_gains', u: 'u7', p: 44, q: 'In both cases of export and import…', o: ['The gains from trade exceed the losses', 'The losses exceed the gains', 'Only producers gain', 'Total surplus is unchanged'], a: 0, e: 'p.44' },
+  { id: 'k_common', u: 'u7', p: 44, q: 'The most common ways to restrict trade are…', o: ['Tariffs and quotas', 'Price ceilings and floors', 'Subsidies and taxes', 'Excise and VAT'], a: 0, e: 'p.44' },
+  { id: 'k_tarfx', u: 'u7', p: 45, q: 'A tariff…', o: ['Reduces imports, moves the market closer to the no-trade equilibrium, and reduces the gains from trade', 'Increases imports and total surplus', 'Helps consumers more than producers', 'Has no deadweight loss'], a: 0, e: 'p.45' },
+  { id: 'k_tarwho', u: 'u7', p: 45, q: 'After a tariff, which statement is true?', o: ['Producers are better off and the government raises revenue, but losses to consumers exceed the gains', 'Consumers are better off', 'Total surplus increases', 'Government revenue is the deadweight loss'], a: 0, e: 'p.45 table: CS −(C+D+E+F), PS +C, revenue +E, TS −D−F.' },
+  { id: 'k_tardwl', u: 'u7', p: 45, q: 'p.45 table: the deadweight loss from the tariff is…', o: ['D + F', 'E', 'C', 'C + D + E + F'], a: 0, e: 'Total surplus ABCDEFG → ABCEG.' },
+  { id: 'k_tarrev', u: 'u7', p: 45, q: 'p.45 table: government revenue from the tariff is area…', o: ['E', 'C', 'D + F', 'A + B'], a: 0, e: 'Tariff × imports after the tariff.' }
+];
+
+/* numbers from the textbook practice problems (verified against the pages) */
+const CALCS = [
+  { id: 'c_ice1', u: 'u1', p: 15, q: 'Ice-cream market: equilibrium price ($)?', a: 2, e: 'Curves intersect at $2.00, 7 cones.' },
+  { id: 'c_ice2', u: 'u1', p: 15, q: 'Ice-cream market: equilibrium quantity?', a: 7, e: 'Qd = Qs = 7' },
+  { id: 'c_ice3', u: 'u1', p: 16, q: 'Ice cream at $2.50: Qd = 4, Qs = 10. Size of the surplus?', a: 6, e: '10 − 4 = 6' },
+  { id: 'c_ice4', u: 'u1', p: 16, q: 'Ice cream at $1.50: Qs = 4, Qd = 10. Size of the shortage?', a: 6, e: '10 − 4 = 6' },
+  { id: 'c_ped1', u: 'u2', p: 25, q: 'Price $20 → $30, quantity 100 → 20. PED (before-and-after method)?', a: 1.6, e: '|−80% ÷ 50%| = 1.6 → elastic' },
+  { id: 'c_ped2', u: 'u2', p: 25, q: 'Price $20 → $30, quantity 100 → 50. PED (before-and-after method)?', a: 1, e: '|−50% ÷ 50%| = 1 → unit elastic' },
+  { id: 'c_ped3', u: 'u2', p: 25, q: 'Price $20 → $30, quantity 100 → 70. PED (before-and-after method)?', a: 0.6, e: '|−30% ÷ 50%| = 0.6 → inelastic' },
+  { id: 'c_ped4', u: 'u2', p: 25, q: 'Price $20 → $30, quantity 100 → 20. PED (midpoint method)? (2 decimals)', a: 3.33, e: '(80 ÷ 60) ÷ (10 ÷ 25) = 3.33 — midpoint uses the averages as the base.' },
+  { id: 'c_ped5', u: 'u2', p: 25, q: 'Price $20 → $30, quantity 100 → 50. PED (midpoint method)? (2 decimals)', a: 1.67, e: '(50 ÷ 75) ÷ (10 ÷ 25) = 1.67' },
+  { id: 'c_ped6', u: 'u2', p: 25, q: 'Price $20 → $30, quantity 100 → 70. PED (midpoint method)? (2 decimals)', a: 0.88, e: '(30 ÷ 85) ÷ (10 ÷ 25) = 0.88' },
+  { id: 'c_tr1', u: 'u2', p: 29, q: 'Inelastic demand: price $4 → $5, quantity 100 → 90. New TR ($)?', a: 450, e: '$5 × 90 = $450 (was $400) → P↑ TR↑' },
+  { id: 'c_tr2', u: 'u2', p: 29, q: 'Elastic demand: price $4 → $5, quantity 100 → 70. New TR ($)?', a: 350, e: '$5 × 70 = $350 (was $400) → P↑ TR↓' },
+  { id: 'c_xed1', u: 'u4', p: 32, q: 'Inkjet printer price +25%, ink cartridge Qd −50%. Cross-price elasticity?', a: -2, e: '−50 ÷ 25 = −2 → complements' },
+  { id: 'c_xed2', u: 'u4', p: 32, q: 'Netflix price +40%, Blu-ray Qd +10%. Cross-price elasticity?', a: 0.25, e: '10 ÷ 40 = 0.25 → substitutes' },
+  { id: 'c_truck1', u: 'u5', p: 34, q: 'Truck: buyer’s maximum $20,000, price $18,000. Consumer surplus ($)?', a: 2000, e: '20,000 − 18,000' },
+  { id: 'c_truck2', u: 'u5', p: 34, q: 'Truck: seller’s minimum $15,000, price $18,000. Producer surplus ($)?', a: 3000, e: '18,000 − 15,000' },
+  { id: 'c_s1', u: 'u5', p: 35, q: 'Graph p.35: demand starts at $35, P = $20, Q = 30. Consumer surplus ($)?', a: 225, e: '½ × 30 × 15' },
+  { id: 'c_s2', u: 'u5', p: 35, q: 'Graph p.35: supply starts at $10, P = $20, Q = 30. Producer surplus ($)?', a: 150, e: '½ × 30 × 10' },
+  { id: 'c_s3', u: 'u5', p: 35, q: 'Graph p.35: total surplus at $20 ($)?', a: 375, e: '225 + 150' },
+  { id: 'c_cig', u: 'u6', p: 38, q: '$2 per-unit tax on cigarettes: producers supplied 100 packs at $3. What price do they now need to supply 100?', a: 5, e: 'Supply shifts up by the tax: $3 + $2' },
+  { id: 'c_t1', u: 'u6', p: 40, q: 'p.40 tax practice: equilibrium price before the tax ($)?', a: 12, e: '$12, 30 units' },
+  { id: 'c_t2', u: 'u6', p: 40, q: 'p.40: equilibrium quantity after the tax?', a: 20, e: '$13, 20 units' },
+  { id: 'c_t3', u: 'u6', p: 40, q: 'p.40: tax per unit ($)?', a: 2, e: '$13 − $11' },
+  { id: 'c_t4', u: 'u6', p: 40, q: 'p.40: net price producers receive after the tax ($)?', a: 11, e: '$13 − $2 = $11' },
+  { id: 'c_t5', u: 'u6', p: 40, q: 'p.40: total expenditures by consumers after the tax ($)?', a: 260, e: '$13 × 20 (before: $12 × 30 = 360)' },
+  { id: 'c_t6', u: 'u6', p: 40, q: 'p.40: total revenue collected by firms after the tax ($)?', a: 220, e: '$11 × 20 (before: 360)' },
+  { id: 'c_t7', u: 'u6', p: 40, q: 'p.40: tax revenue collected by the government ($)?', a: 40, e: '$2 × 20' },
+  { id: 'c_t8', u: 'u6', p: 40, q: 'p.40: consumer surplus before the tax ($)?', a: 45, e: '½ × 30 × ($15 − $12)' },
+  { id: 'c_t9', u: 'u6', p: 40, q: 'p.40: consumer surplus after the tax ($)?', a: 20, e: '½ × 20 × ($15 − $13)' },
+  { id: 'c_t10', u: 'u6', p: 40, q: 'p.40: producer surplus after the tax ($)?', a: 20, e: '½ × 20 × ($11 − $9)' },
+  { id: 'c_t11', u: 'u6', p: 40, q: 'p.40: deadweight loss after the tax ($)?', a: 10, e: '½ × $2 × (30 − 20)' },
+  { id: 'c_t12', u: 'u6', p: 40, q: 'p.40: total surplus after the tax, including government revenue ($)?', a: 80, e: 'CS 20 + PS 20 + tax 40 = 80 = 90 − DWL 10. (Check with your teacher: the handwriting on p.40 circles 60.)' },
+  { id: 'c_m1', u: 'u6', p: 41, q: 'Movies, $3 tax, quantity 10. Total tax revenue ($)?', a: 30, e: '3 × 10' },
+  { id: 'c_m2', u: 'u6', p: 41, q: 'Pizza, $3 tax, quantity 9. Total tax revenue ($)?', a: 27, e: '3 × 9' },
+  { id: 'c_m3', u: 'u6', p: 41, q: 'Movies: P* $12, buyers pay $14, Q = 10. Tax paid by consumers ($)?', a: 20, e: '(14 − 12) × 10 → demand for movies is inelastic' },
+  { id: 'c_m4', u: 'u6', p: 41, q: 'Movies: P* $12, sellers keep $11, Q = 10. Tax paid by producers ($)?', a: 10, e: '(12 − 11) × 10' },
+  { id: 'c_m5', u: 'u6', p: 41, q: 'Pizza: P* $12, buyers pay $13, Q = 9. Tax paid by consumers ($)?', a: 9, e: '(13 − 12) × 9 → demand for pizza is elastic' },
+  { id: 'c_m6', u: 'u6', p: 41, q: 'Pizza: P* $12, sellers keep $10, Q = 9. Tax paid by producers ($)?', a: 18, e: '(12 − 10) × 9' },
+  { id: 'c_pho1', u: 'u7', p: 48, q: 'Pho market (D from $14, S from $2, equilibrium $8 and 30): consumer surplus at equilibrium ($)?', a: 90, e: '½ × 30 × 6' },
+  { id: 'c_pho2', u: 'u7', p: 48, q: 'Pho: producer surplus at a price floor of $10 ($)?', a: 120, e: 'Qd = 20 sold: 20 × ($10 − $6) + ½ × 20 × 4 = 80 + 40' },
+  { id: 'c_pho3', u: 'u7', p: 48, q: 'Pho: consumer surplus at a price floor of $10 ($)?', a: 40, e: '½ × 20 × ($14 − $10)' },
+  { id: 'c_pho4', u: 'u7', p: 48, q: 'Pho: producer surplus with open trade at a world price of $10 ($)?', a: 160, e: 'Qs = 40: ½ × 40 × ($10 − $2)' },
+  { id: 'c_pho5', u: 'u7', p: 48, q: 'Pho: consumer surplus at a price ceiling of $4 ($)?', a: 90, e: 'Qs = 10 sold: 10 × ($12 − $4) + ½ × 10 × 2 = 80 + 10' },
+  { id: 'c_pho6', u: 'u7', p: 48, q: 'Pho: producer surplus at a price ceiling of $4 ($)?', a: 10, e: '½ × 10 × ($4 − $2)' },
+  { id: 'c_pho7', u: 'u7', p: 48, q: 'Pho: consumer surplus with open trade at a world price of $4 ($)?', a: 250, e: 'Qd = 50: ½ × 50 × ($14 − $4)' }
+];
+
+const PAGES = {};
+</script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const norm = s => String(s ?? '').toLowerCase().replace(/[’‘`]/g, "'").replace(/&/g, ' and ').replace(/[−–—]/g, '-').replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9'<>=∞%+\-.×* ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(the|a|an) /, '').replace(/'/g, '');
+const normK = s => String(s ?? '').toLowerCase().replace(/[’‘`']/g, '').replace(/[−–—]/g, '-').replace(/\s+/g, ' ').trim();
+const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 2400); };
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+function diff(user, right) { // character diff for spelling feedback
+  const a = user, b = right, m = a.length, n = b.length, L = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = a[i].toLowerCase() === b[j].toLowerCase() ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, out = '';
+  while (i < m && j < n) { if (a[i].toLowerCase() === b[j].toLowerCase()) { out += esc(b[j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) { out += `<del>${esc(a[i])}</del>`; i++; } else { out += `<ins>${esc(b[j])}</ins>`; j++; } }
+  while (i < m) out += `<del>${esc(a[i++])}</del>`; while (j < n) out += `<ins>${esc(b[j++])}</ins>`;
+  return out;
+}
+const kwHit = (text, spec) => { const t = ' ' + normK(text) + ' '; return spec.split('|').some(alt => t.includes(normK(alt))); };
+const kwLabel = spec => spec.split('|')[0];
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const masked = c => { let d = c.d; [c.t, ...(c.a || [])].filter(x => x.length > 1).sort((a, b) => b.length - a.length).forEach(x => { d = d.replace(new RegExp('(^|[^A-Za-z])' + reEsc(x) + '(?![A-Za-z])', 'gi'), '$1_____'); }); return d; };
+
+/* ---------- items ---------- */
+const U = Object.fromEntries(UNITS.map(u => [u.id, u]));
+const ITEMS = {};
+CARDS.forEach(c => { ITEMS['sp:' + c.id] = { key: 'sp:' + c.id, kind: 'spell', c }; ITEMS['df:' + c.id] = { key: 'df:' + c.id, kind: 'define', c }; });
+LISTS.forEach(l => ITEMS['ls:' + l.id] = { key: 'ls:' + l.id, kind: 'list', c: l });
+PICKS.forEach(p => ITEMS['pk:' + p.id] = { key: 'pk:' + p.id, kind: 'pick', c: p });
+CALCS.forEach(x => ITEMS['ca:' + x.id] = { key: 'ca:' + x.id, kind: 'calc', c: x });
+const KIND = { spell: 'Spell the term', define: 'Write the definition', list: 'Recall the list', pick: 'Concept check', calc: 'Calculation' };
+
+/* ---------- storage (Leitner boxes) ---------- */
+const SK = 'micro-vocab-v1';
+let S = { box: {}, seen: {}, wrong: {}, hist: [], units: UNITS.map(u => u.id) };
+try { const d = JSON.parse(localStorage.getItem(SK) || 'null'); if (d && d.box) S = Object.assign(S, d); } catch (e) { }
+const save = () => { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) { } };
+const DAY = 864e5, IV = [0, 1, 2, 4, 7, 15];
+const boxOf = k => S.box[k]?.b || 0;
+const isDue = k => !S.box[k] || S.box[k].due <= Date.now();
+const mastered = k => boxOf(k) >= 3;
+function mark(k, ok, ua) {
+  const r = S.box[k] || { b: 0, due: 0, n: 0, c: 0 };
+  r.n++; if (ok) { r.c++; r.b = Math.min(5, r.b + 1); } else r.b = 0;
+  r.due = Date.now() + (ok ? IV[r.b] * DAY : 5 * 60e3); S.box[k] = r;
+  if (!ok) S.wrong[k] = { n: (S.wrong[k]?.n || 0) + 1, ua: String(ua ?? '').slice(0, 300), t: Date.now(), streak: 0 };
+  else if (S.wrong[k]) { S.wrong[k].streak = (S.wrong[k].streak || 0) + 1; if (S.wrong[k].streak >= 2) delete S.wrong[k]; }
+  const d = new Date().toISOString().slice(0, 10); const last = S.hist[S.hist.length - 1];
+  if (last && last.d === d) { last.n++; if (ok) last.c++; } else S.hist.push({ d, n: 1, c: ok ? 1 : 0 });
+  if (S.hist.length > 60) S.hist.shift();
+  save();
+}
+
+/* ---------- grading ---------- */
+function gradeSpell(c, u) {
+  const n = norm(u); if (!n) return { ok: false, close: false };
+  const goods = [c.t, ...(c.a || [])].map(norm);
+  if (goods.includes(n) || goods.includes(n.replace(/s$/, '')) || goods.map(g => g.replace(/s$/, '')).includes(n)) return { ok: true };
+  const d = Math.min(...goods.map(g => lev(n, g)));
+  return { ok: false, close: d <= Math.max(1, Math.floor(norm(c.t).length / 8)) };
+}
+function gradeDefine(c, u) { const hits = c.k.map(k => kwHit(u, k)); const n = hits.filter(Boolean).length; return { hits, ok: n / c.k.length >= .75, n }; }
+function gradeList(l, answers) { // answers: array of lines
+  const used = new Set(); const hits = l.items.map(([, k]) => { const i = answers.findIndex((a, idx) => !used.has(idx) && kwHit(a, k)); if (i >= 0) { used.add(i); return true; } return false; });
+  return { hits, ok: hits.every(Boolean), n: hits.filter(Boolean).length };
+}
+function gradeCalc(x, u) { const s = String(u).replace(/[$,\s%]/g, '').replace(/[−–]/g, '-'); if (!s) return { ok: false }; let v = Number(s); if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)) { const [a, b] = s.split('/').map(Number); v = a / b; } return { ok: isFinite(v) && Math.abs(v - x.a) <= Math.max(0.011, Math.abs(x.a) * 0.005) }; }
+
+/* ---------- routing ---------- */
+const NAV = [['home', 'Home'], ['words', 'Word list'], ['spell', 'Spelling test'], ['define', 'Definition test'], ['lists', 'List recall'], ['check', 'Concept check'], ['calc', 'Calculations'], ['test', 'Mock test'], ['wrong', 'Mistakes']];
+let view = 'home', Q = null, UI = { wl: { u: 'u1', hide: '' } };
+function go(v) { view = v; Q = null; render(); window.scrollTo(0, 0); }
+function render() {
+  const wn = Object.keys(S.wrong).filter(k => ITEMS[k]).length;
+  $('#nav').innerHTML = `<div class="brand">Micro <span>Vocab</span></div>` + NAV.map(([k, l]) => `<button class="nv ${view === k ? 'on' : ''}" data-go="${k}">${l}${k === 'wrong' && wn ? `<span class="b">${wn}</span>` : ''}</button>`).join('');
+  $('#mnav').innerHTML = NAV.map(([k, l]) => `<button class="${view === k ? 'on' : ''}" data-go="${k}">${l}</button>`).join('');
+  $('#main').innerHTML = Q ? vQuiz() : (V[view] || V.home)();
+  const f = $('#main input.ans, #main textarea.ans'); if (f && !f.readOnly) f.focus({ preventScroll: true });
+}
+const unitChips = () => `<div class="row" style="margin:14px 0">${UNITS.map(u => `<button class="chip ${S.units.includes(u.id) ? 'on' : ''}" data-unit="${u.id}" aria-pressed="${S.units.includes(u.id)}">${u.s} ${esc(u.t)}</button>`).join('')}<button class="chip" data-unit="all">All</button></div>`;
+const inUnits = it => S.units.includes(it.c.u);
+const progOf = keys => { const n = keys.length; return { n, m: keys.filter(mastered).length }; };
+
+/* ---------- views ---------- */
+const V = {};
+V.home = () => {
+  const all = Object.keys(ITEMS), p = progOf(all), due = all.filter(k => S.box[k] && isDue(k)).length;
+  const today = S.hist[S.hist.length - 1]; const td = today && today.d === new Date().toISOString().slice(0, 10) ? today : { n: 0, c: 0 };
+  return `<p class="cap" style="margin:0 0 6px">AP Microeconomics · Unit II · pp.13–48</p><h1>Learn every term. Write it from memory.</h1>
+  <p class="cap">${CARDS.length} terms, ${LISTS.length} lists, ${PICKS.length} concept checks, ${CALCS.length} textbook calculations — all in English, taken from your textbook.</p>
+  <div class="row" style="margin:22px 0 8px"><button class="btn" data-start="daily">Today’s review</button><button class="btn ghost" data-go="spell">Spelling test</button><button class="btn ghost" data-go="define">Definition test</button></div>
+  <div class="grid" style="margin-top:18px">
+   <div class="card"><div class="stat">${p.m}<span class="cap"> / ${p.n}</span></div><div class="cap">Mastered (3+ correct in a row)</div><div class="bar"><i style="width:${pct(p.m, p.n)}%"></i></div></div>
+   <div class="card"><div class="stat">${due}</div><div class="cap">Due for review now</div></div>
+   <div class="card"><div class="stat">${td.n ? pct(td.c, td.n) + '%' : '—'}</div><div class="cap">Today · ${td.n} answered</div></div>
+  </div>
+  <h2>Sections</h2><div class="grid">${UNITS.map(u => { const ks = all.filter(k => ITEMS[k].c.u === u.id), q = progOf(ks); return `<button class="card unit" data-wl="${u.id}"><span class="tag">${u.s} · p.${u.p}</span><b style="display:block;font-size:19px;margin-top:8px">${esc(u.t)}</b><div class="cap">${CARDS.filter(c => c.u === u.id).length} terms · ${q.m}/${q.n} mastered</div><div class="bar"><i style="width:${pct(q.m, q.n)}%"></i></div></button>`; }).join('')}</div>
+  <p class="tiny" style="margin-top:22px">How it works: each question moves up a box when you get it right (next review in 1, 2, 4, 7, 15 days) and drops back to box 0 when you miss it. Progress is saved in this browser.</p>`;
+};
+V.words = () => {
+  const W = UI.wl, list = CARDS.filter(c => c.u === W.u), ls = LISTS.filter(l => l.u === W.u);
+  return `<h1>Word list</h1><p class="cap">Read it like a vocab book. Hide a column, say the answer, tap to check.</p>
+  <div class="row" style="margin:16px 0">${UNITS.map(u => `<button class="chip ${W.u === u.id ? 'on' : ''}" data-wlu="${u.id}">${u.s} ${esc(u.t)}</button>`).join('')}</div>
+  <div class="row"><div class="seg" role="group" aria-label="Hide">${[['', 'Show all'], ['t', 'Hide terms'], ['d', 'Hide definitions']].map(([k, l]) => `<button class="${W.hide === k ? 'on' : ''}" data-hide="${k}">${l}</button>`).join('')}</div><span class="sp"></span><button class="btn sm" data-start="unit-spell">Spell these</button><button class="btn sm ghost" data-start="unit-define">Define these</button></div>
+  <table class="wl"><tbody>${list.map((c, i) => `<tr><td class="n">${i + 1}</td><td class="t"><div class="cov ${W.hide === 't' ? 'hid' : ''}" data-cov>${esc(c.t)}${c.a ? `<div class="tiny">also: ${esc(c.a.join(', '))}</div>` : ''}</div></td><td><div class="cov ${W.hide === 'd' ? 'hid' : ''}" data-cov>${esc(c.d)} <button class="tag" data-page="${c.p}" style="cursor:pointer">p.${c.p}</button></div></td></tr>`).join('')}</tbody></table>
+  ${ls.length ? `<h2>Lists to memorize</h2>${ls.map(l => `<div class="card" style="margin-bottom:10px"><b>${esc(l.q)}</b> <button class="tag" data-page="${l.p}" style="cursor:pointer">p.${l.p}</button><ol class="list cov ${W.hide ? 'hid' : ''}" data-cov>${l.items.map(it => `<li>${esc(it[0])}</li>`).join('')}</ol></div>`).join('')}` : ''}`;
+};
+const setupView = (kind, title, sub) => () => {
+  const ks = Object.values(ITEMS).filter(it => it.kind === kind && inUnits(it)).map(it => it.key), p = progOf(ks), due = ks.filter(k => !mastered(k) || isDue(k)).length;
+  return `<h1>${title}</h1><p class="cap">${sub}</p>${unitChips()}
+  <div class="card"><div class="row"><b>${ks.length}</b><span class="cap">questions in the selected sections · ${p.m} mastered</span></div><div class="bar"><i style="width:${pct(p.m, p.n)}%"></i></div>
+  <div class="row" style="margin-top:16px"><button class="btn" data-start="${kind}" ${ks.length ? '' : 'disabled'}>Start (${Math.min(due || ks.length, 20)} questions)</button><button class="btn plain" data-start="${kind}" data-all="1" ${ks.length ? '' : 'disabled'}>All ${ks.length}</button></div>
+  <p class="tiny" style="margin-top:12px">Starts with questions you haven’t mastered or that are due. Missed ones come back 3 questions later.</p></div>`;
+};
+V.spell = setupView('spell', 'Spelling test', 'You see the definition. Type the English term — spelling counts, like a vocab quiz.');
+V.define = setupView('define', 'Definition test', 'You see the term. Write the definition in your own English; the key words from the textbook are checked.');
+V.lists = setupView('list', 'List recall', 'Write every item of a list from memory — TOEIS, STORES, the four factors and more. One item per line.');
+V.check = setupView('pick', 'Concept check', 'Quick multiple-choice checks on the rules: shifts, the TR test, tax burden, trade.');
+V.calc = setupView('calc', 'Calculations', 'The practice problems from your textbook. Type a number; $ and commas are fine.');
+V.test = () => `<h1>Mock test</h1><p class="cap">A mixed test graded at the end, like the real thing: spelling, definitions, lists, concept checks and calculations.</p>${unitChips()}
+  <div class="card"><div class="row"><span class="cap">Number of questions</span>${[15, 25, 40].map(n => `<button class="chip ${(UI.tn || 25) === n ? 'on' : ''}" data-tn="${n}">${n}</button>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn" data-start="test">Start mock test</button></div></div>
+  ${S.tests?.length ? `<h2>Past results</h2>${S.tests.slice(-8).reverse().map(t => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${t.d}</span><span class="sp"></span><b>${t.s}/${t.n}</b><span class="cap">${pct(t.s, t.n)}%</span></div>`).join('')}` : ''}`;
+V.wrong = () => {
+  const ks = Object.keys(S.wrong).filter(k => ITEMS[k]).sort((a, b) => S.wrong[b].t - S.wrong[a].t);
+  return `<h1>Mistakes</h1><p class="cap">Everything you missed. An item leaves this list after you get it right twice in a row.</p>
+  <div class="row" style="margin:16px 0"><button class="btn" data-start="wrong" ${ks.length ? '' : 'disabled'}>Retry all ${ks.length}</button></div>
+  ${ks.length ? ks.map(k => { const it = ITEMS[k], w = S.wrong[k]; return `<div class="card" style="margin-bottom:10px"><div class="row"><span class="tag">${KIND[it.kind]}</span><span class="tag">missed ${w.n}×</span><span class="sp"></span><button class="tag" data-page="${it.c.p}" style="cursor:pointer">p.${it.c.p}</button></div><p style="margin:10px 0 4px"><b>${esc(promptOf(it))}</b></p>${w.ua ? `<p class="bad" style="margin:2px 0">You wrote: ${esc(w.ua)}</p>` : ''}<p style="margin:2px 0">Answer: <b>${esc(answerOf(it))}</b></p></div>`; }).join('') : '<div class="card cap">No mistakes saved yet.</div>'}`;
+};
+V.pages = () => `<h1>Textbook pages</h1><p class="cap">Your scanned pages, for checking. Private to you.</p><div class="grid" style="margin-top:16px">${Object.keys(PAGES).map(Number).sort((a, b) => a - b).map(p => `<button class="card unit" data-page="${p}" style="padding:10px"><img src="data:image/jpeg;base64,${PAGES[p]}" alt="Textbook page ${p}" loading="lazy" style="width:100%;height:auto;border-radius:8px;background:#fff"><div class="cap" style="margin-top:6px">p.${p} · ${esc((UNITS.find(u => pageIn(p, u.p)) || {}).t || '')}</div></button>`).join('')}</div>`;
+const pageIn = (p, r) => { const [a, b] = r.split('–').map(Number); return p >= a && p <= (b || a); };
+
+/* ---------- quiz ---------- */
+const promptOf = it => it.kind === 'spell' ? masked(it.c) : it.kind === 'define' ? it.c.t : it.kind === 'list' ? it.c.q : it.c.q;
+const answerOf = it => it.kind === 'spell' ? it.c.t : it.kind === 'define' ? it.c.d : it.kind === 'list' ? it.c.items.map(x => x[0]).join(' · ') : it.kind === 'pick' ? it.c.o[it.c.a] : String(it.c.a);
+function startQuiz(mode, opt = {}) {
+  let pool, test = false, n = 20;
+  if (mode === 'daily') { pool = Object.keys(ITEMS).filter(k => ITEMS[k].kind !== 'define' || S.box[k]); const due = pool.filter(k => S.box[k] && isDue(k)); const fresh = shuffle(pool.filter(k => !S.box[k] && ITEMS[k].kind === 'spell')).slice(0, 8); pool = [...shuffle(due), ...fresh]; if (!pool.length) pool = shuffle(Object.keys(ITEMS).filter(k => ITEMS[k].kind === 'spell')); n = 20; }
+  else if (mode === 'wrong') { pool = shuffle(Object.keys(S.wrong).filter(k => ITEMS[k])); n = pool.length; }
+  else if (mode === 'test') { test = true; n = UI.tn || 25; const sel = Object.values(ITEMS).filter(inUnits); const by = k => shuffle(sel.filter(it => it.kind === k).map(it => it.key)); const mix = { spell: .32, define: .16, list: .1, pick: .26, calc: .16 }; pool = []; Object.entries(mix).forEach(([k, w]) => pool.push(...by(k).slice(0, Math.round(n * w)))); pool = shuffle(pool).slice(0, n); }
+  else if (mode.startsWith('unit-')) { const kind = mode.slice(5); pool = shuffle(CARDS.filter(c => c.u === UI.wl.u).map(c => (kind === 'spell' ? 'sp:' : 'df:') + c.id)); n = pool.length; }
+  else { const ks = Object.values(ITEMS).filter(it => it.kind === mode && inUnits(it)).map(it => it.key); if (opt.all) { pool = shuffle(ks); n = ks.length; } else { const pri = shuffle(ks.filter(k => !mastered(k) || isDue(k))).sort((a, b) => boxOf(a) - boxOf(b)); pool = pri.length ? pri : shuffle(ks); } }
+  pool = pool.slice(0, n);
+  if (!pool.length) { toast('No questions in the selected sections.'); return; }
+  Q = { mode, test, list: pool, i: 0, res: [], ans: {}, cur: null, t0: Date.now(), back: view, retried: {} };
+  nextQ(true);
+}
+function nextQ(first) { if (!first) Q.i++; Q.cur = null; Q.inp = ''; Q.hint = 0; if (Q.it) Q.it = null; render(); }
+function vQuiz() {
+  if (Q.i >= Q.list.length) return vResult();
+  const k = Q.list[Q.i], it = ITEMS[k], c = it.c, r = Q.cur;
+  let h = `<div class="row"><button class="btn sm plain" data-quit>End</button><span class="sp"></span><span class="cap">${Q.i + 1} / ${Q.list.length}</span></div><div class="prog"><i style="width:${Q.i / Q.list.length * 100}%"></i></div>
+  <div class="card" style="padding:clamp(20px,3vw,34px)"><div class="row"><span class="tag">${KIND[it.kind]}</span><span class="tag">${U[c.u].s} ${esc(U[c.u].t)}</span><span class="sp"></span><button class="tag" data-page="${c.p}" style="cursor:pointer" ${Q.test && !r ? 'hidden' : ''}>p.${c.p}</button></div>`;
+  if (it.kind === 'spell') {
+    h += `<p class="cap" style="margin:16px 0 0">Which term matches this definition?</p><p class="q">${esc(masked(c))}</p>
+    <input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term" value="${esc(Q.inp)}" ${r ? 'readonly' : ''} aria-label="Your answer">
+    ${!r && !Q.test ? `<div class="row" style="margin-top:10px"><button class="btn sm plain" data-hintq>Hint</button>${Q.hint ? `<span class="cap">Starts with <b>${esc(c.t.slice(0, Q.hint))}</b>… (${c.t.length} letters)</span>` : ''}</div>` : ''}`;
+  }
+  if (it.kind === 'define') h += `<p class="cap" style="margin:16px 0 0">Write the definition in English.</p><p class="q" style="font-size:30px">${esc(c.t)}</p><textarea class="ans" id="ans" placeholder="Write the definition…" ${r ? 'readonly' : ''} aria-label="Your definition">${esc(Q.inp)}</textarea>`;
+  if (it.kind === 'list') h += `<p class="cap" style="margin:16px 0 0">Write all ${c.items.length} items, one per line.</p><p class="q">${esc(c.q)}</p><textarea class="ans" id="ans" rows="${c.items.length + 1}" placeholder="${c.items.map((_, i) => i + 1 + '.').join('\n')}" ${r ? 'readonly' : ''} aria-label="Your list">${esc(Q.inp)}</textarea>`;
+  if (it.kind === 'pick') { if (!Q.order) Q.order = {}; if (!Q.order[k]) Q.order[k] = optsFor(c); h += `<p class="q" style="margin-top:16px">${esc(c.q)}</p>${Q.order[k].map((oi, n) => { const cls = r ? (oi === c.a ? 'okk' : oi === r.pick ? 'badd' : '') : ''; return `<button class="opt ${cls}" data-pick="${oi}" ${r ? 'disabled' : ''}><span class="kbd">${n + 1}</span> ${esc(c.o[oi])}</button>`; }).join('')}`; }
+  if (it.kind === 'calc') h += `<p class="q" style="margin-top:16px">${esc(c.q)}</p><input class="ans" id="ans" inputmode="decimal" autocomplete="off" placeholder="Answer" value="${esc(Q.inp)}" ${r ? 'readonly' : ''} aria-label="Your answer" style="max-width:260px">`;
+  if (!r) h += it.kind === 'pick' ? '' : `<div class="row" style="margin-top:18px">${Q.test ? '' : `<button class="btn plain" data-skip>I don’t know</button>`}<span class="sp"></span><button class="btn" data-check>${Q.test ? 'Next' : 'Check'} <span class="kbd" style="color:#fff;border-color:#fff8;margin-left:6px">Enter</span></button></div>`;
+  else h += feedback(it, r) + `<div class="row" style="margin-top:16px">${!r.ok && r.over ? `<button class="btn sm plain" data-override>I was right</button>` : ''}<span class="sp"></span><button class="btn" data-next>Next <span class="kbd" style="color:#fff;border-color:#fff8;margin-left:6px">Enter</span></button></div>`;
+  return h + `</div>${Q.test ? '' : `<p class="tiny" style="margin-top:12px">Missed questions return 3 questions later in this round.</p>`}`;
+}
+function optsFor(c) { if (c.o.length <= 4) return shuffle(c.o.map((_, i) => i)); const others = shuffle(c.o.map((_, i) => i).filter(i => i !== c.a)).slice(0, 3); return shuffle([c.a, ...others]); }
+function feedback(it, r) {
+  const c = it.c; let h = `<div class="fb ${r.ok ? 'ok' : 'bad'}"><b class="${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Correct' : r.close ? 'Almost — check the spelling' : 'Not yet'}</b>`;
+  if (it.kind === 'spell') h += r.ok ? `<div>${esc(c.t)}</div>` : `<div>Answer: <b>${esc(c.t)}</b></div>${r.ua && r.close ? `<div class="diff" style="margin-top:6px;font-size:18px">${diff(r.ua, c.t)}</div><div class="tiny">red = remove, green = missing</div>` : ''}`;
+  if (it.kind === 'define') h += `<div style="margin-top:4px">${esc(c.d)}</div><div class="kw">${c.k.map((kk, i) => `<span class="${r.hits[i] ? 'hit' : 'miss'}">${r.hits[i] ? '✓' : '✗'} ${esc(kwLabel(kk))}</span>`).join('')}</div><div class="tiny" style="margin-top:6px">${r.n}/${c.k.length} key ideas · 75% needed. If you said it with other words, press “I was right”.</div>`;
+  if (it.kind === 'list') h += `<ol class="list" style="margin:6px 0 0;padding-left:20px">${c.items.map((x, i) => `<li class="${r.hits[i] ? 'ok' : 'bad'}">${r.hits[i] ? '✓' : '✗'} ${esc(x[0])}</li>`).join('')}</ol>`;
+  if (it.kind === 'pick') h += `<div>${esc(c.o[c.a])}</div><div class="tiny" style="margin-top:4px">${esc(c.e)}</div>`;
+  if (it.kind === 'calc') h += `<div>Answer: <b>${esc(c.a)}</b></div><div class="tiny" style="margin-top:4px">${esc(c.e)}</div>`;
+  return h + `</div>`;
+}
+function check(skip) {
+  const k = Q.list[Q.i], it = ITEMS[k], c = it.c; const el = $('#ans'); const ua = skip ? '' : (el ? el.value : '');
+  if (!skip && it.kind !== 'pick' && !ua.trim()) { toast('Type an answer, or press “I don’t know”.'); return; }
+  let r;
+  if (it.kind === 'spell') r = { ...gradeSpell(c, ua), over: true };
+  if (it.kind === 'define') r = { ...gradeDefine(c, ua), over: true };
+  if (it.kind === 'list') r = { ...gradeList(c, ua.split(/\n|;|,(?![^(]*\))/).map(s => s.trim()).filter(Boolean)), over: true };
+  if (it.kind === 'calc') r = gradeCalc(c, ua);
+  r.ua = ua; Q.inp = ua; settle(k, r);
+}
+function settle(k, r) {
+  Q.cur = r; Q.ans[k] = r;
+  if (!Q.test) { mark(k, r.ok, r.ua); if (!r.ok && !Q.retried[k]) { Q.retried[k] = 1; Q.list.splice(Math.min(Q.list.length, Q.i + 4), 0, k); } }
+  if (Q.test) { nextQ(); return; }
+  render();
+}
+function vResult() {
+  const ks = [...new Set(Q.list)], ok = ks.filter(k => Q.ans[k]?.ok).length;
+  if (Q.test && !Q.saved) { Q.saved = 1; ks.forEach(k => mark(k, !!Q.ans[k]?.ok, Q.ans[k]?.ua)); S.tests = S.tests || []; S.tests.push({ d: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), s: ok, n: ks.length }); save(); }
+  const missed = ks.filter(k => !Q.ans[k]?.ok);
+  return `<h1>${Q.test ? `Score ${ok}/${ks.length}` : 'Round complete'}</h1><p class="cap">${pct(ok, ks.length)}% · ${Math.round((Date.now() - Q.t0) / 60000) || 1} min</p>
+  <div class="row" style="margin:18px 0">${missed.length ? `<button class="btn" data-again>Retry ${missed.length} missed</button>` : ''}<button class="btn plain" data-quit>Done</button></div>
+  ${ks.map(k => { const it = ITEMS[k], r = Q.ans[k]; const good = r?.ok; return `<div class="card" style="margin-bottom:10px"><div class="row"><span class="tag" style="${good ? 'color:var(--ok)' : 'color:var(--bad)'}">${good ? '✓ correct' : '✗ missed'}</span><span class="tag">${KIND[it.kind]}</span></div><p style="margin:8px 0 2px"><b>${esc(promptOf(it))}</b></p>${!good ? `<p class="bad" style="margin:2px 0">You: ${esc(r?.ua || (r && 'pick' in r ? it.c.o[r.pick] : '') || '—')}</p>` : ''}<p style="margin:2px 0">Answer: ${esc(answerOf(it))}</p></div>`; }).join('')}`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-cov]'); if (!t) { if (e.target.id === 'modal') $('#modal').classList.remove('on'); return; }
+  const d = t.dataset;
+  if (d.go) return go(d.go);
+  if (d.page) { const p = +d.page; if (!PAGES[p]) return; $('#modal').innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-label="Textbook page ${p}"><div class="row"><b>Textbook p.${p}</b><span class="sp"></span>${PAGES[p - 1] ? `<button class="btn sm plain" data-page="${p - 1}">← p.${p - 1}</button>` : ''}${PAGES[p + 1] ? `<button class="btn sm plain" data-page="${p + 1}">p.${p + 1} →</button>` : ''}<button class="btn sm" data-close>Close</button></div><img src="data:image/jpeg;base64,${PAGES[p]}" alt="Textbook page ${p}"></div>`; $('#modal').classList.add('on'); return; }
+  if ('close' in d) return $('#modal').classList.remove('on');
+  if ('cov' in d) return t.classList.toggle('hid');
+  if (d.unit) { if (d.unit === 'all') S.units = UNITS.map(u => u.id); else { S.units = S.units.includes(d.unit) ? S.units.filter(x => x !== d.unit) : [...S.units, d.unit]; if (!S.units.length) S.units = [d.unit]; } save(); return render(); }
+  if (d.wl) { UI.wl.u = d.wl; return go('words'); }
+  if (d.wlu) { UI.wl.u = d.wlu; return render(); }
+  if ('hide' in d) { UI.wl.hide = d.hide; return render(); }
+  if (d.tn) { UI.tn = +d.tn; return render(); }
+  if (d.start) return startQuiz(d.start, { all: !!d.all });
+  if ('quit' in d) { const b = Q?.back || 'home'; Q = null; return go(b); }
+  if ('check' in d) return check(false);
+  if ('skip' in d) return check(true);
+  if ('hintq' in d) { const el = $('#ans'); Q.inp = el ? el.value : ''; const c = ITEMS[Q.list[Q.i]].c; Q.hint = Math.min(c.t.length, (Q.hint || 0) + 1); return render(); }
+  if (d.pick !== undefined) { const k = Q.list[Q.i], c = ITEMS[k].c, pick = +d.pick; return settle(k, { ok: pick === c.a, pick, ua: c.o[pick] }); }
+  if ('next' in d) return nextQ();
+  if ('override' in d) { const k = Q.list[Q.i]; const w = S.wrong[k]; if (w) { w.n--; if (w.n <= 0) delete S.wrong[k]; } const r = S.box[k]; if (r) { r.c++; r.b = Math.min(5, (S.box[k].pb ?? 0) + 1); r.due = Date.now() + IV[r.b] * DAY; } const at = Q.list.lastIndexOf(k); if (at > Q.i) Q.list.splice(at, 1); Q.cur.ok = true; Q.ans[k].ok = true; save(); return render(); }
+  if ('again' in d) { const miss = [...new Set(Q.list)].filter(k => !Q.ans[k]?.ok); Q = { mode: 'retry', test: false, list: shuffle(miss), i: 0, res: [], ans: {}, cur: null, t0: Date.now(), back: Q.back, retried: {} }; return render(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'ans' && Q) Q.inp = e.target.value; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return $('#modal').classList.remove('on');
+  if (!Q || Q.i >= Q.list.length || $('#modal').classList.contains('on')) return;
+  const it = ITEMS[Q.list[Q.i]];
+  if (e.key === 'Enter') {
+    if (e.target.tagName === 'TEXTAREA' && !Q.cur && !(e.metaKey || e.ctrlKey)) return; // new line in lists/definitions
+    if (e.target.tagName === 'BUTTON' && !Q.cur) return;
+    e.preventDefault(); if (Q.cur) nextQ(); else if (it.kind !== 'pick') check(false); return;
+  }
+  if (it.kind === 'pick' && !Q.cur && /^[1-4]$/.test(e.key)) { const b = $$('[data-pick]')[+e.key - 1]; if (b) b.click(); }
+});
+/* remember previous box so "I was right" can restore it */
+const _mark = mark; mark = function (k, ok, ua) { if (S.box[k]) S.box[k].pb = S.box[k].b; else S.box[k] = { b: 0, due: 0, n: 0, c: 0, pb: 0 }; _mark(k, ok, ua); };
+render();
+window.__mv = { ITEMS, gradeSpell, gradeDefine, gradeList, gradeCalc, S: () => S };
+}
+</script>
+</body>
+</html>
